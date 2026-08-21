@@ -9,7 +9,7 @@ export class MinhaEstantePage {
   constructor(page: Page) {
     this.page = page
     this.isbnInput = page.getByPlaceholder('Digite o ISBN')
-    this.adicionarButton = page.getByRole('button', { name: 'Adicionar' })
+    this.adicionarButton = page.getByRole('button', { name: 'Adicionar', exact: true })
     this.erroMensagem = page.locator('.erro')
   }
 
