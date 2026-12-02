@@ -23,4 +23,17 @@ test.describe('Rodapé institucional', () => {
     await expect(page).toHaveURL(/\/politica-privacidade$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Política de Privacidade do CatalogaLivros')
   })
+
+  test('cadastro mostra o aviso de consentimento com link para a política', async ({ page }) => {
+    await page.goto('/cadastro')
+    const aviso = page.getByText('Ao criar a conta, você concorda com a')
+    await expect(aviso).toBeVisible()
+    await aviso.getByRole('link', { name: 'Política de Privacidade' }).click()
+    await expect(page).toHaveURL(/\/politica-privacidade$/)
+  })
+
+  test('página Sobre mostra a versão do app', async ({ page }) => {
+    await page.goto('/sobre')
+    await expect(page.getByText(/^Versão \d+(\.\d+)*$/)).toBeVisible()
+  })
 })
