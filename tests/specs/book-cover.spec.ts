@@ -48,14 +48,16 @@ test.describe('Capa do livro', () => {
   let estantePage: MinhaEstantePage
 
   test.beforeEach(async ({ page }) => {
+    // Cria o page object antes do login: se o login falhar, o afterEach ainda funciona.
+    estantePage = new MinhaEstantePage(page)
     const loginPage = new LoginPage(page)
     await loginPage.goto()
     await loginPage.login(usuarioTeste.email, usuarioTeste.password)
-    estantePage = new MinhaEstantePage(page)
     await expect(page).toHaveURL(/\/estante/)
   })
 
   test.afterEach(async () => {
+    if (!estantePage) return
     if ((await estantePage.livroCard(isbn).count()) > 0) {
       await estantePage.removerLivro(isbn)
     }
