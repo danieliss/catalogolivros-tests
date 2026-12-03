@@ -26,6 +26,27 @@ export class MinhaEstantePage {
     return this.page.getByTestId(`livro-${isbn}`)
   }
 
+  async garantirLivro(isbn: string) {
+    if ((await this.livroCard(isbn).count()) === 0) {
+      await this.adicionarLivro(isbn)
+    }
+  }
+
+  capa(isbn: string) {
+    const card = this.livroCard(isbn)
+    return {
+      imagem: card.getByTestId('book-cover-image'),
+      placeholder: card.getByTestId('book-cover-placeholder'),
+      flag: card.getByTestId('book-cover-flag'),
+      botaoAdicionar: card.getByTestId('book-cover-upload'),
+      input: card.getByTestId('book-cover-input'),
+    }
+  }
+
+  get modalLivro(): Locator {
+    return this.page.locator('.modal-conteudo')
+  }
+
   async removerLivro(isbn: string) {
     const card = this.livroCard(isbn)
     await card.getByRole('button', { name: 'Remover' }).click()
