@@ -1,9 +1,8 @@
 import fs from 'fs'
 import path from 'path'
 import { test, expect, Page } from '@playwright/test'
-import { LoginPage } from '../pages/LoginPage'
 import { MinhaEstantePage } from '../pages/MinhaEstantePage'
-import { usuarioTeste } from '../data/testUsers'
+import { ARQUIVO_SESSAO } from '../data/auth'
 
 // As capas vêm de serviços externos (Open Library, Google Books...). Para o
 // teste não depender deles, interceptamos as imagens externas e decidimos se
@@ -47,13 +46,11 @@ test.describe('Capa do livro', () => {
   const isbn = '9780141439518'
   let estantePage: MinhaEstantePage
 
+  // Começa já logado com a sessão salva pelo projeto "setup".
+  test.use({ storageState: ARQUIVO_SESSAO })
+
   test.beforeEach(async ({ page }) => {
-    // Cria o page object antes do login: se o login falhar, o afterEach ainda funciona.
     estantePage = new MinhaEstantePage(page)
-    const loginPage = new LoginPage(page)
-    await loginPage.goto()
-    await loginPage.login(usuarioTeste.email, usuarioTeste.password)
-    await expect(page).toHaveURL(/\/estante/)
   })
 
   test.afterEach(async () => {

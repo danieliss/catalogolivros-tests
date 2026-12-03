@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test'
+import { Page, Locator, expect } from '@playwright/test'
 
 export class MinhaEstantePage {
   readonly page: Page
@@ -15,6 +15,7 @@ export class MinhaEstantePage {
 
   async goto() {
     await this.page.goto('/estante')
+    await expect(this.page.getByRole('heading', { name: 'Minha Estante' })).toBeVisible({ timeout: 15_000 })
   }
 
   async adicionarLivro(isbn: string) {
