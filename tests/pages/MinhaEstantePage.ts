@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test'
+import { Page, Locator, expect } from '@playwright/test'
 
 export class MinhaEstantePage {
   readonly page: Page
@@ -15,6 +15,7 @@ export class MinhaEstantePage {
 
   async goto() {
     await this.page.goto('/estante')
+    await expect(this.page.getByRole('heading', { name: 'Minha Estante' })).toBeVisible({ timeout: 15_000 })
   }
 
   async adicionarLivro(isbn: string) {
@@ -24,6 +25,27 @@ export class MinhaEstantePage {
 
   livroCard(isbn: string): Locator {
     return this.page.getByTestId(`livro-${isbn}`)
+  }
+
+  async garantirLivro(isbn: string) {
+    if ((await this.livroCard(isbn).count()) === 0) {
+      await this.adicionarLivro(isbn)
+    }
+  }
+
+  capa(isbn: string) {
+    const card = this.livroCard(isbn)
+    return {
+      imagem: card.getByTestId('book-cover-image'),
+      placeholder: card.getByTestId('book-cover-placeholder'),
+      flag: card.getByTestId('book-cover-flag'),
+      botaoAdicionar: card.getByTestId('book-cover-upload'),
+      input: card.getByTestId('book-cover-input'),
+    }
+  }
+
+  get modalLivro(): Locator {
+    return this.page.locator('.modal-conteudo')
   }
 
   async removerLivro(isbn: string) {

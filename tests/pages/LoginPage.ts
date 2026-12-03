@@ -11,7 +11,7 @@ export class LoginPage {
     this.page = page
     this.emailInput = page.getByPlaceholder('Email')
     this.passwordInput = page.getByPlaceholder('Senha')
-    this.submitButton = page.getByRole('button', { name: 'Entrar' })
+    this.submitButton = page.getByRole('button', { name: 'Entrar', exact: true })
     this.erroMensagem = page.locator('.erro')
   }
 
