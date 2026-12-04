@@ -8,6 +8,15 @@ import { ARQUIVO_SESSAO } from './data/auth'
 setup('autenticar usuário de teste', async ({ page }) => {
   const loginPage = new LoginPage(page)
   await loginPage.goto()
+
+  // Se a tela de login não aparece, o problema é o site (BASE_URL errado, deploy
+  // quebrado ou variáveis do Supabase faltando na Vercel), não o login em si.
+  await expect(
+    loginPage.emailInput,
+    `A tela de login não apareceu em ${page.url()}. Abra esse endereço no navegador: ` +
+      'se a página ficar em branco, confira o BASE_URL e as variáveis VITE_ do projeto na Vercel.'
+  ).toBeVisible({ timeout: 20_000 })
+
   await loginPage.login(usuarioTeste.email, usuarioTeste.password)
 
   // Espera a estante OU uma mensagem de erro do app, o que vier primeiro.

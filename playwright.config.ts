@@ -4,6 +4,15 @@ import path from 'path'
 
 dotenv.config({ path: path.resolve(__dirname, '.env') })
 
+// Sem BASE_URL, todo page.goto('/...') falha com erros confusos.
+// Melhor parar logo, dizendo o que falta.
+if (!process.env.BASE_URL) {
+  throw new Error(
+    'BASE_URL não definida. Localmente: crie o .env (veja .env.example). ' +
+      'No CI: GitHub > Settings > Secrets and variables > Actions > BASE_URL.'
+  )
+}
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -35,6 +44,12 @@ export default defineConfig({
       name: 'webkit',
       dependencies: ['setup'],
       use: { ...devices['Desktop Safari'] },
+    },
+    // O app é publicado na Play Store: testar também em tela de celular Android.
+    {
+      name: 'mobile-chrome',
+      dependencies: ['setup'],
+      use: { ...devices['Pixel 7'] },
     },
   ],
 })
