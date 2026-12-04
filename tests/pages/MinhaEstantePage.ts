@@ -1,5 +1,8 @@
 import { Page, Locator, expect } from '@playwright/test'
 
+// Tempo máximo para a busca de um ISBN nas APIs externas terminar.
+const TEMPO_BUSCA_ISBN = 30_000
+
 export class MinhaEstantePage {
   readonly page: Page
   readonly isbnInput: Locator
@@ -30,9 +33,21 @@ export class MinhaEstantePage {
     return this.page.getByTestId(`livro-${isbn}`)
   }
 
+  /**
+   * Adiciona e ESPERA o card aparecer. A busca do ISBN passa por APIs externas
+   * (Google Books, Open Library, BrasilAPI) e pode levar vários segundos: o botão
+   * fica em "Buscando..." até terminar. Sem esperar aqui, o próximo expect roda
+   * antes de o livro existir e falha com "element(s) not found".
+   */
+  async adicionarLivroEEsperar(isbn: string) {
+    await this.adicionarLivro(isbn)
+    await expect(this.livroCard(isbn)).toHaveCount(1, { timeout: TEMPO_BUSCA_ISBN })
+  }
+
+  /** Garante exatamente um card deste ISBN (adiciona se não existir). */
   async garantirLivro(isbn: string) {
     if ((await this.livroCard(isbn).count()) === 0) {
-      await this.adicionarLivro(isbn)
+      await this.adicionarLivroEEsperar(isbn)
     }
   }
 

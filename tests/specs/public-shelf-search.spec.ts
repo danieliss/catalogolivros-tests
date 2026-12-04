@@ -13,8 +13,7 @@ test.describe('Busca na Estante Pública', () => {
     const estantePage = new MinhaEstantePage(page)
     await estantePage.goto()
     await estantePage.removerTodas(isbn)
-    await estantePage.adicionarLivro(isbn)
-    await expect(estantePage.livroCard(isbn)).toHaveCount(1, { timeout: 15_000 })
+    await estantePage.adicionarLivroEEsperar(isbn)
   })
 
   test.afterEach(async ({ page }) => {

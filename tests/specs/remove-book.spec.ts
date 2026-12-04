@@ -13,8 +13,7 @@ test.describe('Remover livro', () => {
     await estantePage.goto()
     // setup: exatamente UMA cópia do livro na estante
     await estantePage.removerTodas(isbn)
-    await estantePage.adicionarLivro(isbn)
-    await expect(estantePage.livroCard(isbn)).toHaveCount(1, { timeout: 15_000 })
+    await estantePage.adicionarLivroEEsperar(isbn)
   })
 
   test.afterEach(async () => {

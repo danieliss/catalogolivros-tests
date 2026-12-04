@@ -22,7 +22,7 @@ test.describe('Adicionar livro', () => {
   test('adicionar livro com ISBN válido exibe o livro na estante', async () => {
     await estantePage.adicionarLivro(isbn)
 
-    await expect(estantePage.livroCard(isbn)).toHaveCount(1, { timeout: 15_000 })
+    await expect(estantePage.livroCard(isbn)).toHaveCount(1, { timeout: 30_000 })
 
     await estantePage.removerLivro(isbn)
     await expect(estantePage.livroCard(isbn)).toHaveCount(0)
@@ -31,6 +31,6 @@ test.describe('Adicionar livro', () => {
   test('adicionar livro com ISBN inexistente mostra mensagem de erro', async () => {
     await estantePage.adicionarLivro('655514444320354')
 
-    await expect(estantePage.erroMensagem).toHaveText('ISBN não encontrado.', { timeout: 15_000 })
+    await expect(estantePage.erroMensagem).toHaveText('ISBN não encontrado.', { timeout: 30_000 })
   })
 })
