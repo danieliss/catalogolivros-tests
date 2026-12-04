@@ -41,12 +41,18 @@ test.describe('Frase do dia', () => {
     expect((await downloadPromise).suggestedFilename()).toBe('frase-do-dia.png')
   })
 
-  test('esconder a frase vale até o fim do dia', async ({ page }) => {
-    await page.getByRole('button', { name: 'Esconder a frase até amanhã' }).click()
-    await expect(page.getByTestId('frase-do-dia')).toHaveCount(0)
+  test('fica sempre visível: sem botão de esconder e volta mesmo se uma versão antiga a escondeu', async ({ page }) => {
+    const frase = page.getByTestId('frase-do-dia')
+    await expect(frase.getByRole('button', { name: /Esconder/ })).toHaveCount(0)
 
+    // Simula o valor salvo pela versão antiga, que tinha o botão de fechar.
+    await page.evaluate(() => {
+      const hoje = new Date()
+      const iso = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`
+      localStorage.setItem('frase-do-dia-oculta', iso)
+    })
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'Minha Estante' })).toBeVisible()
-    await expect(page.getByTestId('frase-do-dia')).toHaveCount(0)
+    await expect(page.getByTestId('frase-do-dia')).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('frase-do-dia-oculta'))).toBeNull()
   })
 })
