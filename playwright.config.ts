@@ -15,10 +15,13 @@ if (!process.env.BASE_URL) {
 
 export default defineConfig({
   testDir: './tests',
-  fullyParallel: true,
+  // Todos os testes usam a MESMA conta de teste e os mesmos ISBNs. Rodando em paralelo
+  // (ou os 3 navegadores ao mesmo tempo), um teste apaga ou duplica o livro do outro.
+  // Por isso: um teste de cada vez, sempre.
+  fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: 1,
   reporter: 'html',
 
   use: {

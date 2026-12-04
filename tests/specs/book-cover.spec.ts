@@ -55,9 +55,7 @@ test.describe('Capa do livro', () => {
 
   test.afterEach(async () => {
     if (!estantePage) return
-    if ((await estantePage.livroCard(isbn).count()) > 0) {
-      await estantePage.removerLivro(isbn)
-    }
+    await estantePage.removerTodas(isbn)
   })
 
   test('livro com capa pré-carregada não mostra flag nem botão de alteração', async () => {

@@ -10,6 +10,9 @@ jobs:
     timeout-minutes: 30
     runs-on: ubuntu-latest
     strategy:
+      # Um navegador por vez: todos usam a mesma conta de teste no site publicado.
+      max-parallel: 1
+      fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit, mobile-chrome]
     steps:
