@@ -10,8 +10,11 @@ jobs:
     timeout-minutes: 30
     runs-on: ubuntu-latest
     strategy:
+      # Um navegador por vez: todos usam a mesma conta de teste no site publicado.
+      max-parallel: 1
+      fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: [chromium, firefox, webkit, mobile-chrome]
     steps:
       - uses: actions/checkout@v4
 
@@ -23,7 +26,7 @@ jobs:
         run: npm ci
 
       - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
+        run: npx playwright install --with-deps ${{ matrix.browser == 'mobile-chrome' && 'chromium' || matrix.browser }}
 
       - name: Run Playwright tests
         run: npx playwright test --project=${{ matrix.browser }}

@@ -1,34 +1,36 @@
 import { test, expect } from '@playwright/test'
-import { LoginPage } from '../pages/LoginPage'
 import { MinhaEstantePage } from '../pages/MinhaEstantePage'
-import { usuarioTeste } from '../data/testUsers'
+import { ARQUIVO_SESSAO } from '../data/auth'
 
 test.describe('Adicionar livro', () => {
+  // Começa já logado com a sessão salva pelo projeto "setup" (menos logins = sem limite do Supabase).
+  test.use({ storageState: ARQUIVO_SESSAO })
+
+  const isbn = '6555320354'
   let estantePage: MinhaEstantePage
 
   test.beforeEach(async ({ page }) => {
-    const loginPage = new LoginPage(page)
-    await loginPage.goto()
-    await loginPage.login(usuarioTeste.email, usuarioTeste.password)
-
     estantePage = new MinhaEstantePage(page)
+    await estantePage.goto()
+    await estantePage.removerTodas(isbn)
   })
 
-  test('adicionar livro com ISBN válido exibe o livro na estante', async ({ page }) => {
-    const isbn = '6555320354'
-  
-    await estantePage.adicionarLivro(isbn)
-  
-    const card = estantePage.livroCard(isbn)
-    await expect(card).toBeVisible()
-  
-    await estantePage.removerLivro(isbn)
-    await expect(page.getByTestId(`livro-${isbn}`)).toHaveCount(0)
+  test.afterEach(async () => {
+    await estantePage.removerTodas(isbn)
   })
-  
-  test('adicionar livro com ISBN inexistente mostra mensagem de erro', async ({ page }) => {
+
+  test('adicionar livro com ISBN válido exibe o livro na estante', async () => {
+    await estantePage.adicionarLivro(isbn)
+
+    await expect(estantePage.livroCard(isbn)).toHaveCount(1, { timeout: 30_000 })
+
+    await estantePage.removerLivro(isbn)
+    await expect(estantePage.livroCard(isbn)).toHaveCount(0)
+  })
+
+  test('adicionar livro com ISBN inexistente mostra mensagem de erro', async () => {
     await estantePage.adicionarLivro('655514444320354')
 
-    await expect(estantePage.erroMensagem).toHaveText('ISBN não encontrado.')
+    await expect(estantePage.erroMensagem).toHaveText('ISBN não encontrado.', { timeout: 30_000 })
   })
 })

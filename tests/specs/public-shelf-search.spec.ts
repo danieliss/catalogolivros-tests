@@ -1,28 +1,25 @@
 import { test, expect } from '@playwright/test'
-import { LoginPage } from '../pages/LoginPage'
 import { MinhaEstantePage } from '../pages/MinhaEstantePage'
 import { EstantePublicaPage } from '../pages/EstantePublicaPage'
-import { usuarioTeste } from '../data/testUsers'
+import { ARQUIVO_SESSAO } from '../data/auth'
 
 test.describe('Busca na Estante Pública', () => {
   test.describe.configure({ mode: 'serial' })
+  test.use({ storageState: ARQUIVO_SESSAO })
 
   const isbn = '6555320354' // A hora da estrela, Clarice Lispector
 
   test.beforeEach(async ({ page }) => {
-    const loginPage = new LoginPage(page)
-    await loginPage.goto()
-    await loginPage.login(usuarioTeste.email, usuarioTeste.password)
-
     const estantePage = new MinhaEstantePage(page)
-    await estantePage.adicionarLivro(isbn)
-    await expect(estantePage.livroCard(isbn)).toBeVisible()
+    await estantePage.goto()
+    await estantePage.removerTodas(isbn)
+    await estantePage.adicionarLivroEEsperar(isbn)
   })
 
   test.afterEach(async ({ page }) => {
     const estantePage = new MinhaEstantePage(page)
     await estantePage.goto()
-    await estantePage.removerLivro(isbn)
+    await estantePage.removerTodas(isbn)
   })
 
   test('buscar por título encontra o livro', async ({ page }) => {

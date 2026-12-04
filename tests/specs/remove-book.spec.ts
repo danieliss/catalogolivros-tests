@@ -1,27 +1,28 @@
 import { test, expect } from '@playwright/test'
-import { LoginPage } from '../pages/LoginPage'
 import { MinhaEstantePage } from '../pages/MinhaEstantePage'
-import { usuarioTeste } from '../data/testUsers'
+import { ARQUIVO_SESSAO } from '../data/auth'
 
 test.describe('Remover livro', () => {
-  let estantePage: MinhaEstantePage
+  test.use({ storageState: ARQUIVO_SESSAO })
+
   const isbn = '8551005723'
-  
+  let estantePage: MinhaEstantePage
+
   test.beforeEach(async ({ page }) => {
-    const loginPage = new LoginPage(page)
-    await loginPage.goto()
-    await loginPage.login(usuarioTeste.email, usuarioTeste.password)
-
     estantePage = new MinhaEstantePage(page)
-
-    // setup: garante que existe um livro para remover neste teste
-    await estantePage.adicionarLivro(isbn)
-    await expect(estantePage.livroCard(isbn)).toBeVisible()
+    await estantePage.goto()
+    // setup: exatamente UMA cópia do livro na estante
+    await estantePage.removerTodas(isbn)
+    await estantePage.adicionarLivroEEsperar(isbn)
   })
 
-  test('remover livro existente some da estante', async ({ page }) => {
+  test.afterEach(async () => {
+    await estantePage.removerTodas(isbn)
+  })
+
+  test('remover livro existente some da estante', async () => {
     await estantePage.removerLivro(isbn)
 
-    await expect(page.getByTestId(`livro-${isbn}`)).toHaveCount(0)
+    await expect(estantePage.livroCard(isbn)).toHaveCount(0)
   })
 })
